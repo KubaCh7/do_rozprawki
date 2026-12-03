@@ -4,8 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rozprawka: barok</title>
+<script>
+  /* motyw zapamiętany wcześniej: ustawiamy od razu, żeby strona nie mrugała */
+  try {
+    var savedTheme = localStorage.getItem("essayCoach.theme");
+    if (savedTheme === "dark" || savedTheme === "light") document.documentElement.setAttribute("data-theme", savedTheme);
+  } catch (e) {}
+</script>
 <style>
   :root {
+    color-scheme: light;
     --bg: #f6f1e7;
     --card: #fffdf8;
     --ink: #2a2118;
@@ -15,7 +23,46 @@
     --accent-soft: #f3e2d3;
     --gold: #b8892b;
     --ok: #2f6b3a;
+    --field: #ffffff;
+    --ok-soft: #e7f2e8;
+    --bad-soft: #f8e3dc;
+    --on-accent: #ffffff;
     --radius: 12px;
+  }
+  /* tryb ciemny: najpierw ustawienie telefonu/komputera, chyba że ktoś wybrał jasny ręcznie */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #0a0a0b;
+      --card: #151517;
+      --ink: #ece7de;
+      --muted: #a79d8e;
+      --line: #2b2927;
+      --accent: #e8935f;
+      --accent-soft: #2a1f18;
+      --gold: #d9a441;
+      --ok: #6fcf84;
+      --field: #0f0f11;
+      --ok-soft: #14301b;
+      --bad-soft: #3a1c15;
+      --on-accent: #1a0f08;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #0a0a0b;
+    --card: #151517;
+    --ink: #ece7de;
+    --muted: #a79d8e;
+    --line: #2b2927;
+    --accent: #e8935f;
+    --accent-soft: #2a1f18;
+    --gold: #d9a441;
+    --ok: #6fcf84;
+    --field: #0f0f11;
+    --ok-soft: #14301b;
+    --bad-soft: #3a1c15;
+    --on-accent: #1a0f08;
   }
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -32,11 +79,29 @@
     max-width: 720px;
     margin: 0 auto;
   }
+  .head-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
   h1 {
     font-family: Georgia, "Times New Roman", serif;
     font-size: 1.5rem;
     margin: 0;
     color: var(--accent);
+  }
+  .theme-btn {
+    flex: 0 0 auto;
+    font: inherit;
+    font-size: .85rem;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    min-height: 36px;
+    cursor: pointer;
   }
   .countdown {
     margin-top: 4px;
@@ -77,7 +142,7 @@
   .tab[aria-selected="true"] {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
   }
 
   main {
@@ -108,7 +173,7 @@
   li { margin-bottom: 4px; }
   .muted { color: var(--muted); font-size: .92rem; }
 
-  /* progress */
+  /* postęp */
   .progress {
     display: flex;
     gap: 4px;
@@ -137,9 +202,9 @@
   textarea, select, input[type="text"] {
     width: 100%;
     font: inherit;
-    font-size: 16px; /* no zoom on iOS */
+    font-size: 16px; /* bez przybliżania na iPhonie */
     color: var(--ink);
-    background: #fff;
+    background: var(--field);
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 10px;
@@ -166,7 +231,7 @@
   }
   .chip {
     border: 1px dashed var(--accent);
-    background: #fff;
+    background: var(--field);
     color: var(--accent);
     font: inherit;
     font-size: .85rem;
@@ -190,7 +255,7 @@
     border-radius: 10px;
     border: 1px solid var(--accent);
     background: var(--accent);
-    color: #fff;
+    color: var(--on-accent);
     cursor: pointer;
   }
   .btn.ghost {
@@ -206,7 +271,7 @@
     font-family: Georgia, "Times New Roman", serif;
     white-space: pre-wrap;
     word-wrap: break-word;
-    background: #fff;
+    background: var(--field);
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 14px;
@@ -254,6 +319,18 @@
     margin: 0 4px 4px 0;
   }
 
+  /* przycisk „wyjaśnij, o co chodzi” i rozwijane wyjaśnienie lektury */
+  .explain-toggle { width: 100%; margin: 6px 0 4px; }
+  .explain {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 4px 14px 12px;
+    margin-top: 8px;
+    background: var(--bg);
+  }
+  .explain[hidden] { display: none; }
+  .explain h3:first-child { margin-top: 10px; }
+
   table { width: 100%; border-collapse: collapse; font-size: .93rem; }
   td { border-top: 1px solid var(--line); padding: 8px 4px; vertical-align: top; }
   td:first-child { font-weight: 600; width: 38%; }
@@ -264,7 +341,7 @@
     width: 100%;
     text-align: left;
     font: inherit;
-    background: #fff;
+    background: var(--field);
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 10px 12px;
@@ -272,8 +349,8 @@
     cursor: pointer;
     color: var(--ink);
   }
-  .quiz-opt.right { border-color: var(--ok); background: #e7f2e8; }
-  .quiz-opt.wrong { border-color: var(--accent); background: #f8e3dc; }
+  .quiz-opt.right { border-color: var(--ok); background: var(--ok-soft); }
+  .quiz-opt.wrong { border-color: var(--accent); background: var(--bad-soft); }
   .score { font-size: .9rem; color: var(--muted); }
 
   .toast {
@@ -282,7 +359,7 @@
     bottom: 20px;
     transform: translateX(-50%);
     background: var(--ink);
-    color: #fff;
+    color: var(--bg);
     padding: 10px 16px;
     border-radius: 999px;
     font-size: .9rem;
@@ -291,12 +368,71 @@
     pointer-events: none;
   }
   .toast.show { opacity: 1; }
+
+  /* zwijane podpowiedzi i fakty: domyślnie schowane, żeby ekran nie był zasypany tekstem */
+  details.fold {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    margin: 8px 0;
+    font-size: .9rem;
+  }
+  details.fold > summary {
+    cursor: pointer;
+    padding: 8px 12px;
+    font-weight: 600;
+    color: var(--accent);
+    list-style: none;
+  }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::after { content: " +"; }
+  details.fold[open] > summary::after { content: " –"; }
+  details.fold .fold-body { padding: 0 12px 10px; }
+  details.fold .fold-body ul { margin: 0; }
+
+  @media (max-width: 600px) {
+    body { font-size: 15px; line-height: 1.4; }
+    header { padding: 10px 12px 2px; }
+    h1 { font-size: 1.25rem; }
+    .theme-btn { font-size: .8rem; padding: 4px 10px; min-height: 30px; }
+    .countdown { font-size: .8rem; margin-top: 2px; }
+    .tabs { padding: 6px 10px; gap: 4px; }
+    .tab { font-size: .85rem; padding: 5px 10px; min-height: 34px; }
+    main { padding: 10px 10px 32px; }
+    .card { padding: 12px; margin-bottom: 10px; }
+    h2 { font-size: 1.1rem; margin-bottom: 6px; }
+    h3 { font-size: .95rem; margin: 12px 0 4px; }
+    p { margin-bottom: 8px; }
+    ul { padding-left: 18px; margin-bottom: 8px; }
+    li { margin-bottom: 3px; }
+    .progress { margin-bottom: 8px; }
+    .step-label { font-size: .8rem; margin-bottom: 2px; }
+    label { margin: 8px 0 3px; font-size: .9rem; }
+    textarea, select, input[type="text"] { padding: 8px; }
+    textarea { min-height: 72px; }
+    .tip { padding: 8px 10px; font-size: .88rem; margin: 8px 0; }
+    .chips { gap: 5px; }
+    .chip { font-size: .8rem; padding: 5px 9px; }
+    .btn { padding: 9px; min-height: 40px; }
+    .btn-row { margin-top: 10px; }
+    details.work { margin-bottom: 8px; }
+    details.work summary { padding: 11px 12px; }
+    details.work .body { padding: 0 12px 10px; }
+    .explain { padding: 2px 12px 10px; }
+    table { font-size: .88rem; }
+    td { padding: 6px 3px; }
+    .preview { padding: 10px; font-size: .95rem; }
+    .quiz-opt { padding: 9px 11px; margin-bottom: 6px; }
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>Rozprawka: barok</h1>
+  <div class="head-row">
+    <h1>Rozprawka: barok</h1>
+    <button class="theme-btn" id="theme" type="button">Tryb ciemny</button>
+  </div>
   <div class="countdown" id="countdown"></div>
 </header>
 
@@ -320,7 +456,7 @@
 
   <!-- LEKTURY -->
   <section id="tab-lektury" hidden>
-    <div class="tip">Do argumentu potrzebujesz: <b>tytuł + autor</b>, <b>konkretna sytuacja/fragment</b> i <b>wyjaśnienie</b>, jak to dowodzi tezy. Samo „w utworze X też tak jest” to za mało.</div>
+    <div class="tip">Do argumentu potrzebujesz: <b>tytułu i autora</b>, <b>jednego przykładu</b> z utworu i <b>wyjaśnienia</b>, jak dowodzi tezy. Nie wiesz, o co chodzi w lekturze? Kliknij „Wyjaśnij mi, o co chodzi”.</div>
     <div id="works"></div>
   </section>
 
@@ -333,40 +469,40 @@
   <!-- ŚCIĄGA -->
   <section id="tab-sciaga" hidden>
     <div class="card">
-      <h2>Budowa rozprawki</h2>
+      <h2>Z czego składa się rozprawka</h2>
       <ul>
-        <li><b>Wstęp:</b> wprowadzenie do tematu + <b>teza</b> (jedno jasne zdanie, które będziesz udowadniać).</li>
-        <li><b>Rozwinięcie:</b> 2–3 argumenty. Każdy w osobnym akapicie: <i>argument → przykład z lektury → wyjaśnienie → mini-wniosek</i>.</li>
-        <li>Opcjonalnie <b>kontekst</b>: historyczny, filozoficzny, biograficzny, inny tekst kultury.</li>
-        <li><b>Zakończenie:</b> potwierdzenie tezy innymi słowami + podsumowanie argumentów. Bez nowych argumentów.</li>
+        <li><b>Wstęp:</b> kilka zdań o temacie i <b>teza</b>, czyli jedno jasne zdanie, które potem udowadniasz.</li>
+        <li><b>Rozwinięcie:</b> 2–3 argumenty, każdy w osobnym akapicie. W akapicie robisz tak: <i>mówisz, co twierdzisz → dajesz przykład z lektury → wyjaśniasz, co z tego wynika → kończysz krótkim wnioskiem</i>.</li>
+        <li>Możesz dodać <b>kontekst</b>, czyli coś z tła: historia, życie autora, inny tekst kultury.</li>
+        <li><b>Zakończenie:</b> powtarzasz tezę innymi słowami i krótko zbierasz argumenty. Nie wymyślaj tu nowych argumentów.</li>
       </ul>
-      <p class="muted">Na maturze wypowiedź argumentacyjna ma mieć co najmniej 300 słów. Sprawdź, ile wymaga Twój nauczyciel.</p>
+      <p class="muted">Na maturze rozprawka ma mieć co najmniej 300 słów. Zapytaj nauczyciela, ile on wymaga.</p>
     </div>
     <div class="card">
       <h2>Teza czy hipoteza?</h2>
-      <p><b>Teza</b>: stawiasz twierdzenie na początku i je udowadniasz. Bezpieczniejsza i prostsza.</p>
-      <p><b>Hipoteza</b>: stawiasz przypuszczenie, sprawdzasz je w rozwinięciu, a w zakończeniu potwierdzasz albo odrzucasz.</p>
+      <p><b>Teza</b> to twierdzenie, które piszesz na początku i potem udowadniasz. To prostsza i bezpieczniejsza opcja.</p>
+      <p><b>Hipoteza</b> to przypuszczenie. Na początku mówisz „może jest tak”, w rozwinięciu to sprawdzasz, a w zakończeniu mówisz, czy się potwierdziło.</p>
     </div>
     <div class="card">
-      <h2>Barok w pigułce</h2>
+      <h2>Barok w skrócie</h2>
       <table>
-        <tr><td>Nazwa</td><td>Od portugalskiego <i>barroco</i>: perła o nieregularnym kształcie.</td></tr>
-        <tr><td>Czas w Polsce</td><td>Mniej więcej od końca XVI w. do połowy XVIII w.</td></tr>
-        <tr><td>Tło</td><td>Kontrreformacja, wojny, niepokój, poczucie kruchości życia.</td></tr>
-        <tr><td>Nurty</td><td>Poezja metafizyczna (Sęp Szarzyński, Naborowski), poezja dworska i konceptyzm (Morsztyn), nurt sarmacki (Potocki, Pasek).</td></tr>
-        <tr><td>Motywy</td><td><i>vanitas</i> (marność), <i>memento mori</i>, przemijanie, człowiek rozdarty między Bogiem a światem, <i>theatrum mundi</i>, miłość jako cierpienie i gra słów.</td></tr>
-        <tr><td>Środki</td><td>Kontrast, antyteza, paradoks, oksymoron, koncept, pytania retoryczne, wyliczenia, inwersja.</td></tr>
-        <tr><td>Sarmatyzm</td><td>Ideologia szlachty: przekonanie o wyjątkowości, przywiązanie do „złotej wolności”, religijność, gościnność, ale też pycha, pijaństwo, warcholstwo.</td></tr>
+        <tr><td>Skąd nazwa</td><td>Z portugalskiego <i>barroco</i>, czyli perła o nierównym, dziwnym kształcie.</td></tr>
+        <tr><td>Kiedy</td><td>W Polsce mniej więcej od końca XVI wieku do połowy XVIII wieku.</td></tr>
+        <tr><td>Jaki był świat</td><td>Dużo wojen i sporów o religię (kontrreformacja), niepokój i poczucie, że życie jest kruche.</td></tr>
+        <tr><td>Główne nurty</td><td>Poezja o Bogu i sensie życia (Sęp Szarzyński, Naborowski). Poezja dworska, czyli zabawa słowem i uczuciami (Morsztyn). Pisarstwo szlachty, czyli nurt sarmacki (Potocki, Pasek).</td></tr>
+        <tr><td>Ważne tematy</td><td><i>vanitas</i> (wszystko jest marnością, wszystko mija), <i>memento mori</i> (pamiętaj, że umrzesz), przemijanie, człowiek rozdarty między Bogiem a światem, <i>theatrum mundi</i> (świat jak teatr), miłość jako cierpienie i gra słów.</td></tr>
+        <tr><td>Jak się pisało</td><td>Dużo kontrastów i przeciwieństw: antyteza, paradoks, oksymoron (np. „gorący lód”). Koncept, czyli zaskakujące porównanie. Pytania retoryczne, długie wyliczenia, nietypowy szyk zdania (inwersja).</td></tr>
+        <tr><td>Sarmatyzm</td><td>Sposób myślenia szlachty: jesteśmy wyjątkowi, kochamy „złotą wolność”, jesteśmy pobożni i gościnni. Ale też: pycha, pijaństwo i kłótnie.</td></tr>
       </table>
     </div>
     <div class="card">
       <h2>Najczęstsze błędy</h2>
       <ul>
-        <li>Streszczanie lektury zamiast argumentowania.</li>
-        <li>Teza rozmyta („w sumie i tak, i nie”).</li>
-        <li>Argument bez wyjaśnienia, jak dowodzi tezy.</li>
-        <li>Zakończenie, które przeczy tezie albo dorzuca nowy wątek.</li>
-        <li>Brak akapitów. Każda część rozprawki = osobny akapit.</li>
+        <li>Opowiadanie, co jest w lekturze, zamiast udowadniania tezy.</li>
+        <li>Teza „ani tak, ani nie”. Wybierz stronę.</li>
+        <li>Przykład bez wyjaśnienia, po co go podajesz.</li>
+        <li>Zakończenie, które przeczy tezie albo dorzuca coś zupełnie nowego.</li>
+        <li>Brak akapitów. Każda część to osobny akapit.</li>
         <li>Pomylone tytuły i autorzy. Sprawdź dwa razy.</li>
       </ul>
     </div>
@@ -386,6 +522,7 @@
   "use strict";
 
   var STORAGE_KEY = "essayCoach.v1";
+  var THEME_KEY = "essayCoach.theme";
   var EXAM = new Date(2026, 11, 4, 8, 50, 0); // 4.12.2026 8:50, czas lokalny
 
   /* ---------- DANE: LEKTURY ---------- */
@@ -396,13 +533,22 @@
       author: "Mikołaj Sęp Szarzyński",
       tags: ["przemijanie", "człowiek a Bóg", "walka wewnętrzna", "vanitas"],
       facts: [
-        "Zbiór „Rytmy abo wiersze polskie” wydano po śmierci autora, w 1601 r.",
-        "Sonet IV „O wojnie naszej, którą wiedziemy z szatanem, światem i ciałem”: życie człowieka to nieustanna walka duchowa. Zaczyna się od słów „Pokój — szczęście, ale bojowanie / Byt nasz podniebny”.",
-        "Sonet I „O krótkości i niepewności na świecie żywota człowieczego”: życie jest krótkie i niepewne, człowiek szuka oparcia w Bogu.",
-        "Sonet V „O nietrwałej miłości rzeczy świata tego”: przywiązanie do rzeczy ziemskich jest złudne, trwałe dobro to tylko Bóg.",
-        "Człowiek jest rozdarty: słaby, ale pragnie zbawienia."
+        "Jego wiersze („Rytmy abo wiersze polskie”) wydano już po jego śmierci, w 1601 roku.",
+        "Sonet IV, „O wojnie naszej, którą wiedziemy z szatanem, światem i ciałem”: życie to ciągła walka duchowa, a nie spokój.",
+        "Sonet I, „O krótkości i niepewności na świecie żywota człowieczego”: życie jest krótkie i niepewne, więc człowiek szuka oparcia w Bogu.",
+        "Sonet V, „O nietrwałej miłości rzeczy świata tego”: przywiązanie do ziemskich rzeczy jest złudne, bo trwały jest tylko Bóg.",
+        "Człowiek jest tu rozdarty: jest słaby, a mimo to chce być zbawiony."
       ],
-      use: "Tematy o przemijaniu, o człowieku zagubionym, o religijności, o barokowym niepokoju."
+      use: "tematy o przemijaniu, o człowieku zagubionym, o religijności i o niepokoju baroku.",
+      explain: {
+        what: "To wiersze o tym, że życie człowieka jest krótkie i niepewne, a on sam jest rozdarty: chce być blisko Boga, ale ciągną go ziemskie sprawy i własne słabości.",
+        how: [
+          "Autor porównuje życie do wojny. W sonecie IV mówi, że człowiek walczy z szatanem, ze światem i z własnym ciałem. Spokój nie przychodzi sam, trzeba o niego walczyć.",
+          "Z tego bierze się niepokój: nic na ziemi nie jest pewne, więc człowiek szuka oparcia w Bogu.",
+          "To bardzo barokowe, bo w tamtych czasach było dużo wojen i strachu, a ludzie czuli, że życie jest kruche."
+        ],
+        sentence: "Przykładem jest sonet IV Mikołaja Sępa Szarzyńskiego, w którym życie człowieka to wojna z szatanem, światem i ciałem. To pokazuje, że człowiek baroku nie miał spokoju i był rozdarty między Bogiem a światem."
+      }
     },
     {
       id: "morsztyn",
@@ -410,12 +556,22 @@
       author: "Jan Andrzej Morsztyn",
       tags: ["miłość", "konceptyzm", "paradoks", "zabawa słowem"],
       facts: [
-        "Poeta dworski, mistrz konceptu: zaskakującego porównania i gry słów.",
-        "„Do trupa”: zakochany porównuje się do zmarłego („Leżysz zabity i jam też zabity, / Ty — strzałą śmierci, ja — strzałą miłości”) i dochodzi do wniosku, że jego los jest gorszy.",
-        "„Niestatek”: długie wyliczenie rzeczy niemożliwych, które kończy się puentą o niestałości kobiety.",
-        "Miłość pokazana jako cierpienie, ale też jako popis intelektualny poety."
+        "Był poetą dworskim. Najbardziej lubił koncept, czyli zaskakujące porównanie albo grę słów.",
+        "„Do trupa”: zakochany porównuje się do zmarłego („Leżysz zabity i jam też zabity, / Ty — strzałą śmierci, ja — strzałą miłości”) i wychodzi mu, że jego los jest gorszy.",
+        "„Niestatek”: długie wyliczenie, które kończy się puentą o niestałości kobiety.",
+        "Miłość jest tu cierpieniem, ale też popisem sprytu poety."
       ],
-      use: "Tematy o miłości, o roli zaskoczenia w poezji, o literaturze jako grze."
+      use: "tematy o miłości, o zaskoczeniu w poezji i o literaturze jako grze.",
+      explain: {
+        what: "Morsztyn pisze o miłości, ale bardziej jak o grze niż o spokojnym uczuciu. Lubi zaskakiwać czytelnika dziwnymi porównaniami.",
+        how: [
+          "Takie zaskakujące porównanie albo gra słów to koncept. To znak rozpoznawczy tego poety.",
+          "W wierszu „Do trupa” zakochany mówi do zmarłego, że obaj są „zabici”: ty strzałą śmierci, ja strzałą miłości. Na końcu wychodzi, że jego los jest gorszy.",
+          "W „Niestatku” poeta wylicza wiele rzeczy, a pointa dotyczy niestałości kobiety.",
+          "Miłość jest tu jednocześnie cierpieniem i popisem, bo poeta chce pokazać, jaki jest sprytny."
+        ],
+        sentence: "Jan Andrzej Morsztyn w wierszu „Do trupa” porównuje zakochanego do zmarłego, bo oboje są „zabici”. Pokazuje w ten sposób, że w baroku miłość bywała i cierpieniem, i grą słów."
+      }
     },
     {
       id: "naborowski",
@@ -423,11 +579,20 @@
       author: "Daniel Naborowski",
       tags: ["przemijanie", "vanitas", "czas"],
       facts: [
-        "Poeta metafizyczny, mistrz krótkich, gęstych wierszy.",
-        "„Krótkość żywota”: czas mija nieuchronnie i niepostrzeżenie, życie jest ulotne.",
+        "Pisał krótkie, gęste wiersze o Bogu i sensie życia.",
+        "„Krótkość żywota”: czas płynie nieuchronnie i niepostrzeżenie, a życie jest ulotne.",
         "„Marność”: wszystko na świecie jest marnością, wartość ma tylko cnota."
       ],
-      use: "Tematy o przemijaniu, czasie, sensie życia, motywie vanitas."
+      use: "tematy o przemijaniu, o czasie, o sensie życia i o motywie vanitas.",
+      explain: {
+        what: "Naborowski pisze krótkie, treściwe wiersze o tym, że czas ucieka, życie jest krótkie, a prawie wszystko, co ziemskie, jest marnością.",
+        how: [
+          "W „Krótkości żywota” czas mija szybko i niezauważalnie, więc życie jest ulotne.",
+          "W „Marności” autor mówi, że wszystko na świecie jest marne, a wartość ma tylko cnota, czyli bycie dobrym człowiekiem.",
+          "To jest motyw vanitas: pamiętaj, że wszystko mija."
+        ],
+        sentence: "Daniel Naborowski w wierszu „Marność” pokazuje, że wszystko na świecie przemija i jest marne, a trwałą wartość ma tylko cnota. To przykład motywu vanitas w poezji baroku."
+      }
     },
     {
       id: "potocki",
@@ -435,12 +600,21 @@
       author: "Wacław Potocki",
       tags: ["sarmatyzm", "krytyka szlachty", "patriotyzm"],
       facts: [
-        "Autor m.in. „Transakcji wojny chocimskiej” i zbioru „Ogród fraszek”.",
-        "„Pospolite ruszenie”: drwi z nieudolnej, niezdyscyplinowanej szlachty na wojnie.",
+        "Napisał m.in. „Transakcję wojny chocimskiej” i zbiór „Ogród fraszek”.",
+        "„Pospolite ruszenie”: wyśmiewa szlachtę, która na wojnie jest niezdyscyplinowana i nieudolna.",
         "„Zbytki polskie”: krytykuje rozrzutność i życie ponad stan, gdy państwo słabnie.",
-        "Kocha ojczyznę, ale właśnie dlatego ostro krytykuje wady rodaków."
+        "Kocha ojczyznę i właśnie dlatego ostro krytykuje wady swoich rodaków."
       ],
-      use: "Tematy o sarmatyzmie, o patriotyzmie, o krytyce społeczeństwa."
+      use: "tematy o sarmatyzmie, o patriotyzmie i o krytyce społeczeństwa.",
+      explain: {
+        what: "Potocki kocha ojczyznę, ale widzi wady szlachty i ostro je krytykuje. Pisze o tym, co jego zdaniem psuje państwo.",
+        how: [
+          "W „Pospolitym ruszeniu” wyśmiewa szlachtę, która idzie na wojnę nieudolnie i bez dyscypliny.",
+          "W „Zbytkach polskich” krytykuje rozrzutność: szlachta żyje ponad stan, choć państwo słabnie.",
+          "Krytykuje dlatego, że mu zależy. Gdyby ojczyzna była mu obojętna, nic by o tym nie pisał."
+        ],
+        sentence: "Wacław Potocki w „Pospolitym ruszeniu” wyśmiewa szlachtę, która nie umie walczyć. Krytykuje ją, bo kocha ojczyznę i widzi, że wady rodaków ją osłabiają."
+      }
     },
     {
       id: "pasek",
@@ -448,11 +622,20 @@
       author: "Jan Chryzostom Pasek",
       tags: ["sarmatyzm", "wojna", "obraz szlachcica"],
       facts: [
-        "Wspomnienia szlachcica-żołnierza z wojen XVII w. (m.in. ze Szwedami, Moskwą, wyprawa do Danii).",
-        "Styl gawędy szlacheckiej, pełno makaronizmów (wtrąceń łacińskich).",
-        "Autoportret typowego Sarmaty: odwaga, pobożność, przywiązanie do wolności, ale też chwalipięctwo, skłonność do bitki i pieniactwa."
+        "To wspomnienia szlachcica i żołnierza z wojen XVII wieku (m.in. ze Szwedami, z Moskwą i wyprawa do Danii).",
+        "Pisane stylem gawędy szlacheckiej, czyli tak, jak się opowiada przy stole. Pełno w nich makaronizmów, czyli łacińskich wtrąceń.",
+        "To portret typowego Sarmaty: odważny, pobożny, kocha wolność, ale też chwali się, lubi bójki i procesy."
       ],
-      use: "Tematy o sarmatyzmie, obrazie szlachty, wojnie, literaturze wspomnieniowej."
+      use: "tematy o sarmatyzmie, o obrazie szlachty, o wojnie i o literaturze wspomnieniowej.",
+      explain: {
+        what: "To wspomnienia szlachcica, który walczył w wielu wojnach XVII wieku i opowiada o swoim życiu jak przy stole, w gawędziarskim stylu.",
+        how: [
+          "Pasek pisze barwnie i z humorem, a między polskie słowa wrzuca łacińskie (to makaronizmy).",
+          "Opisuje siebie jak typowego Sarmatę: jest odważny, pobożny i dumny z wolności, ale też chwali się, lubi bójki i procesy.",
+          "Dzięki temu widać i zalety, i wady szlachty."
+        ],
+        sentence: "W „Pamiętnikach” Jana Chryzostoma Paska widać obraz Sarmaty: odważnego żołnierza, który kocha wolność, ale chwali się i lubi się bić. To pokazuje, że sarmatyzm miał dobre i złe strony."
+      }
     },
     {
       id: "makbet",
@@ -460,14 +643,25 @@
       author: "William Szekspir",
       tags: ["władza", "ambicja", "wina i kara", "sumienie"],
       facts: [
-        "Sprawdź z nauczycielem, czy „Makbet” jest w zakresie tego sprawdzianu.",
-        "Czarownice przepowiadają Makbetowi, że zostanie królem. To budzi w nim ambicję.",
-        "Lady Makbet namawia męża do zabicia króla Duncana. Makbet zabija.",
-        "Jedna zbrodnia pociąga kolejne (m.in. zabójstwo Banka). Makbet staje się tyranem.",
-        "Wyrzuty sumienia: Makbet widzi ducha Banka, Lady Makbet lunatykuje i próbuje zmyć krew z rąk.",
+        "Zapytaj nauczyciela, czy „Makbet” jest w zakresie tego sprawdzianu.",
+        "Czarownice mówią Makbetowi, że zostanie królem. To budzi w nim ambicję.",
+        "Lady Makbet namawia męża, żeby zabił króla Duncana. Makbet go zabija.",
+        "Jedna zbrodnia pociąga następne (m.in. zabójstwo Banka). Makbet staje się tyranem.",
+        "Dopadają go wyrzuty sumienia: Makbet widzi ducha Banka, a Lady Makbet lunatykuje i próbuje zmyć krew z rąk.",
         "Makbet ginie z ręki Makdufa."
       ],
-      use: "Tematy o władzy, ambicji, winie, sumieniu, o tym, czy zło da się zatrzymać."
+      use: "tematy o władzy, o ambicji, o winie i sumieniu oraz o tym, czy zło da się zatrzymać.",
+      explain: {
+        what: "To historia człowieka, który dla władzy popełnia zbrodnię, a potem nie może uciec od winy.",
+        how: [
+          "Czarownice mówią Makbetowi, że zostanie królem. To budzi w nim ambicję.",
+          "Lady Makbet namawia go do zabicia króla Duncana, więc Makbet go zabija.",
+          "Jedna zbrodnia pociąga następne (np. zabójstwo Banka). Makbet staje się tyranem.",
+          "Wyrzuty sumienia go dopadają: widzi ducha Banka, a Lady Makbet lunatykuje i próbuje zmyć z rąk krew.",
+          "Na końcu Makbeta zabija Makduf."
+        ],
+        sentence: "W „Makbecie” Szekspira ambicja prowadzi bohatera do zabicia Duncana, a potem do kolejnych zbrodni. To pokazuje, że żądza władzy może zniszczyć człowieka."
+      }
     },
     {
       id: "skapiec",
@@ -475,13 +669,23 @@
       author: "Molier",
       tags: ["wada", "rodzina", "pieniądze", "komizm"],
       facts: [
-        "Sprawdź z nauczycielem, czy „Skąpiec” jest w zakresie tego sprawdzianu.",
+        "Zapytaj nauczyciela, czy „Skąpiec” jest w zakresie tego sprawdzianu.",
         "Harpagon kocha pieniądze bardziej niż własne dzieci, Kleanta i Elizę.",
-        "Chce się ożenić z Marianą, w której zakochany jest jego syn.",
-        "Kradzież szkatułki ukrytej w ogrodzie doprowadza go do rozpaczy: traci pieniądze i traci rozum.",
-        "Na końcu wybiera szkatułkę, a nie rodzinę. Skąpstwo zamyka go na ludzi."
+        "Chce się ożenić z Marianną, w której zakochany jest jego syn.",
+        "Gdy ktoś kradnie mu szkatułkę ukrytą w ogrodzie, wpada w rozpacz i prawie traci rozum.",
+        "Na końcu wybiera szkatułkę, a nie rodzinę. Skąpstwo zamknęło go na ludzi."
       ],
-      use: "Tematy o wadach ludzkich, pieniądzach, relacjach rodzinnych, komizmie."
+      use: "tematy o wadach ludzkich, o pieniądzach, o relacjach w rodzinie i o komizmie.",
+      explain: {
+        what: "To komedia o człowieku, który kocha pieniądze bardziej niż własną rodzinę.",
+        how: [
+          "Harpagon jest tak skąpy, że więcej obchodzą go pieniądze niż dzieci, Kleant i Eliza.",
+          "Chce się ożenić z Marianną, w której zakochany jest jego syn.",
+          "Gdy ktoś kradnie mu szkatułkę z pieniędzmi, wpada w rozpacz i prawie traci rozum.",
+          "Na końcu wybiera szkatułkę, a nie rodzinę. Skąpstwo zamknęło go na ludzi."
+        ],
+        sentence: "W „Skąpcu” Moliera Harpagon wybiera szkatułkę z pieniędzmi zamiast rodziny. To pokazuje, jak skąpstwo niszczy relacje z bliskimi."
+      }
     }
   ];
 
@@ -533,9 +737,9 @@
     {
       key: "topic",
       title: "Temat",
-      intro: "Przepisz temat dokładnie. Podkreśl słowa-klucze: o co pyta, jakiej epoki dotyczy, ile lektur wymaga.",
+      intro: "Przepisz temat dokładnie tak, jak jest w poleceniu. Zaznacz sobie najważniejsze słowa: o co pytają, o jakiej epoce jest mowa i ile lektur trzeba użyć.",
       fields: [{ name: "topic", label: "Temat rozprawki", rows: 2, placeholder: "np. Czy człowiek baroku był człowiekiem rozdartym?" }],
-      tip: "Jeśli temat jest pytaniem, Twoja teza musi być odpowiedzią na to pytanie. Nie zmieniaj tematu na „bliski”.",
+      tip: "Jeśli temat jest pytaniem, twoja teza ma być odpowiedzią na to pytanie. Nie zmieniaj tematu na „podobny”.",
       chips: [
         "Czy człowiek baroku był człowiekiem rozdartym?",
         "Przemijanie jako ważny motyw literatury baroku.",
@@ -546,12 +750,12 @@
     {
       key: "intro",
       title: "Wstęp i teza",
-      intro: "1–2 zdania wprowadzenia, potem teza: jedno jasne zdanie, które będziesz udowadniać.",
+      intro: "Napisz 1–2 zdania o temacie, a potem tezę. Teza to jedno jasne zdanie, które będziesz udowadniać.",
       fields: [
         { name: "intro", label: "Wprowadzenie", rows: 3, placeholder: "Epoka baroku była czasem…" },
         { name: "thesis", label: "Teza", rows: 2, placeholder: "Uważam, że…" }
       ],
-      tip: "Dobra teza: konkretna, jednoznaczna, da się ją udowodnić 2–3 przykładami. Zła teza: „Na ten temat można powiedzieć wiele”.",
+      tip: "Dobra teza jest konkretna i jednoznaczna, a ty potrafisz ją udowodnić 2–3 przykładami. Zła teza to np. „Na ten temat można powiedzieć wiele”.",
       chipsField: "thesis",
       chips: ["Uważam, że ", "Stawiam tezę, że ", "Twierdzę, że "]
     },
@@ -559,33 +763,33 @@
       key: "arg1",
       title: "Argument 1",
       argument: true,
-      intro: "Najmocniejszy argument. Schemat: argument → przykład z lektury → wyjaśnienie → mini-wniosek.",
+      intro: "Zacznij od najmocniejszego argumentu. Schemat: co twierdzisz → przykład z lektury → wyjaśnienie → krótki wniosek.",
       fields: [{ name: "arg1", label: "Akapit z argumentem", rows: 7, placeholder: "Pierwszym argumentem potwierdzającym moje zdanie jest…" }],
-      tip: "Nie streszczaj. Wybierz jedną konkretną sytuację albo fragment i wyjaśnij, co z niej wynika dla tezy."
+      tip: "Nie opowiadaj całej lektury. Wybierz jedną sytuację albo jeden fragment i wyjaśnij, co z niego wynika dla twojej tezy."
     },
     {
       key: "arg2",
       title: "Argument 2",
       argument: true,
-      intro: "Drugi argument, najlepiej z innego utworu niż pierwszy.",
+      intro: "Drugi argument. Najlepiej oprzeć go na innym utworze niż pierwszy.",
       fields: [{ name: "arg2", label: "Akapit z argumentem", rows: 7, placeholder: "Kolejnym dowodem jest…" }],
-      tip: "Zacznij od zwrotu przejścia: „Ponadto…”, „Co więcej…”, „Kolejnym dowodem jest…”."
+      tip: "Zacznij od słowa, które łączy akapity: „Ponadto…”, „Co więcej…”, „Kolejnym dowodem jest…”."
     },
     {
       key: "arg3",
       title: "Argument 3 / kontekst",
       argument: true,
       optional: true,
-      intro: "Opcjonalnie: trzeci argument albo kontekst (historyczny, filozoficzny, inny tekst kultury). Możesz pominąć.",
-      fields: [{ name: "arg3", label: "Akapit (opcjonalny)", rows: 6, placeholder: "Warto również odwołać się do…" }],
-      tip: "Kontekst historyczny baroku: kontrreformacja, wojny XVII w., kryzys Rzeczypospolitej."
+      intro: "Nieobowiązkowo: trzeci argument albo kontekst (coś z historii, filozofii lub inny tekst kultury). Możesz ten krok pominąć.",
+      fields: [{ name: "arg3", label: "Akapit (nieobowiązkowy)", rows: 6, placeholder: "Warto również odwołać się do…" }],
+      tip: "Przydatny kontekst historyczny baroku: kontrreformacja, wojny w XVII wieku, kryzys Rzeczypospolitej."
     },
     {
       key: "end",
       title: "Zakończenie",
-      intro: "Potwierdź tezę innymi słowami i krótko zbierz argumenty. Bez nowych przykładów.",
+      intro: "Powtórz tezę innymi słowami i krótko zbierz argumenty. Nie dodawaj nowych przykładów.",
       fields: [{ name: "ending", label: "Zakończenie", rows: 4, placeholder: "Podsumowując, …" }],
-      tip: "Zakończenie musi zgadzać się z tezą. Jeśli teza mówi „tak”, zakończenie nie może mówić „to zależy”.",
+      tip: "Zakończenie ma zgadzać się z tezą. Jeśli w tezie napisałeś „tak”, to w zakończeniu nie możesz napisać „to zależy”.",
       chipsField: "ending",
       chips: ["Podsumowując, ", "Przytoczone argumenty potwierdzają, że ", "Analiza utworów pozwala stwierdzić, że "]
     },
@@ -620,7 +824,7 @@
   function save() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) { /* tryb prywatny / brak miejsca: trudno */ }
+    } catch (e) { /* tryb prywatny albo brak miejsca: trudno */ }
   }
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
@@ -681,6 +885,36 @@
     ta.dispatchEvent(new Event("input"));
   }
 
+  /* zwijany blok: tytuł zawsze widać, treść po kliknięciu */
+  function fold(title, content) {
+    var d = el("details", { class: "fold" });
+    d.appendChild(el("summary", { text: title }));
+    var body = el("div", { class: "fold-body" });
+    if (typeof content === "string") body.appendChild(el("div", { text: content }));
+    else body.appendChild(content);
+    d.appendChild(body);
+    return d;
+  }
+
+  /* ---------- TRYB CIEMNY ---------- */
+  function isDark() {
+    var t = document.documentElement.getAttribute("data-theme");
+    if (t) return t === "dark";
+    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  }
+  function renderTheme() {
+    var b = $("#theme");
+    var dark = isDark();
+    b.textContent = dark ? "Tryb jasny" : "Tryb ciemny";
+    b.setAttribute("aria-label", dark ? "Włącz tryb jasny" : "Włącz tryb ciemny");
+  }
+  $("#theme").addEventListener("click", function () {
+    var next = isDark() ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    renderTheme();
+  });
+
   /* ---------- ODLICZANIE ---------- */
   function renderCountdown() {
     var diff = EXAM - new Date();
@@ -707,6 +941,39 @@
     state.tab = name;
     save();
     window.scrollTo(0, 0);
+  }
+
+  /* ---------- WYJAŚNIENIE LEKTURY (przycisk „Wyjaśnij mi, o co chodzi”) ---------- */
+  function explainBlock(w) {
+    var wrap = el("div");
+    var btn = el("button", { class: "btn ghost small explain-toggle", type: "button", text: "Wyjaśnij mi, o co chodzi", "aria-expanded": "false" });
+    var panel = el("div", { class: "explain" });
+    panel.hidden = true;
+
+    panel.appendChild(el("h3", { text: "O co w tym chodzi" }));
+    panel.appendChild(el("p", { text: w.explain.what }));
+
+    panel.appendChild(el("h3", { text: "Jak to rozumieć" }));
+    var ul = el("ul");
+    w.explain.how.forEach(function (h) { ul.appendChild(el("li", { text: h })); });
+    panel.appendChild(ul);
+
+    panel.appendChild(el("h3", { text: "Przykładowe zdanie do rozprawki" }));
+    panel.appendChild(el("div", { class: "tip", text: w.explain.sentence }));
+    var copy = el("button", { class: "btn ghost small", type: "button", text: "Kopiuj to zdanie" });
+    copy.addEventListener("click", function () { copyText(w.explain.sentence); });
+    panel.appendChild(copy);
+    panel.appendChild(el("p", { class: "muted", text: "Napisz je po swojemu, własnymi słowami. Nauczyciel wyczuje przepisane zdanie." }));
+
+    btn.addEventListener("click", function () {
+      var open = panel.hidden;
+      panel.hidden = !open;
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+      btn.textContent = open ? "Ukryj wyjaśnienie" : "Wyjaśnij mi, o co chodzi";
+    });
+    wrap.appendChild(btn);
+    wrap.appendChild(panel);
+    return wrap;
   }
 
   /* ---------- KROKI ---------- */
@@ -745,13 +1012,11 @@
         var w = WORKS.filter(function (x) { return x.id === sel.value; })[0];
         hint.innerHTML = "";
         if (!w) return;
-        var tipBox = el("div", { class: "tip" });
-        tipBox.appendChild(el("div", null, "<b>Pasuje do:</b> " + esc(w.use)));
+        hint.appendChild(el("p", { class: "muted" }, "<b>Pasuje do:</b> " + esc(w.use)));
         var ul = el("ul");
-        ul.style.marginTop = "6px";
         w.facts.forEach(function (f) { ul.appendChild(el("li", { text: f })); });
-        tipBox.appendChild(ul);
-        hint.appendChild(tipBox);
+        hint.appendChild(fold("Fakty z lektury", ul));
+        hint.appendChild(explainBlock(w));
       });
       box.appendChild(sel);
       box.appendChild(hint);
@@ -778,7 +1043,6 @@
 
     if (step.chips) {
       var target = areas[step.chipsField || step.fields[0].name];
-      box.appendChild(el("div", { class: "muted", text: step.chipsField ? "Kliknij, żeby wstawić:" : "Przykładowe tematy (kliknij, żeby wstawić):" }));
       var chips = el("div", { class: "chips" });
       step.chips.forEach(function (c) {
         var b = el("button", { class: "chip", type: "button", text: c });
@@ -788,10 +1052,15 @@
         });
         chips.appendChild(b);
       });
-      box.appendChild(chips);
+      if (step.chipsField) {
+        box.appendChild(el("div", { class: "muted", text: "Kliknij, żeby wstawić:" }));
+        box.appendChild(chips);
+      } else {
+        box.appendChild(fold("Przykładowe tematy", chips));
+      }
     }
 
-    if (step.tip) box.appendChild(el("div", { class: "tip", text: step.tip }));
+    if (step.tip) box.appendChild(fold("Podpowiedź", step.tip));
 
     if (state.step > 0 && state.data.thesis && step.key !== "intro") {
       var th = el("p", { class: "muted" });
@@ -854,11 +1123,11 @@
     }
 
     var checks = [
-      [!!(d.topic && d.topic.trim()), "Temat wpisany"],
+      [!!(d.topic && d.topic.trim()), "Temat jest wpisany"],
       [!!(d.thesis && d.thesis.trim()), "Jest teza"],
       [words(d.arg1) >= 50, "Argument 1 ma co najmniej 50 słów"],
       [words(d.arg2) >= 50, "Argument 2 ma co najmniej 50 słów"],
-      [mentionsWork(d.arg1) && mentionsWork(d.arg2), "Argumenty 1 i 2 odwołują się do lektur (autor albo tytuł)"],
+      [mentionsWork(d.arg1) && mentionsWork(d.arg2), "W argumentach 1 i 2 jest autor albo tytuł lektury"],
       [!!(d.ending && d.ending.trim()), "Jest zakończenie"],
       [n >= 300, "Całość ma co najmniej 300 słów (teraz: " + n + ")"]
     ];
@@ -868,7 +1137,7 @@
     });
     box.appendChild(ul);
 
-    box.appendChild(el("div", { class: "tip", text: "Przeczytaj na głos: czy zakończenie potwierdza tezę? Czy każdy argument kończy się zdaniem, które łączy go z tezą?" }));
+    box.appendChild(el("div", { class: "tip", text: "Przeczytaj na głos. Czy zakończenie zgadza się z tezą? Czy każdy argument kończy się zdaniem, które wiąże go z tezą?" }));
 
     box.appendChild(el("h3", { text: "Twoja rozprawka" }));
     box.appendChild(el("div", { class: "preview", text: text || "Jeszcze nic nie napisałeś." }));
@@ -904,6 +1173,7 @@
       w.facts.forEach(function (f) { ul.appendChild(el("li", { text: f })); });
       body.appendChild(ul);
       body.appendChild(el("p", { class: "muted", text: "Pasuje do: " + w.use }));
+      body.appendChild(explainBlock(w));
       d.appendChild(body);
       box.appendChild(d);
     });
@@ -928,18 +1198,18 @@
 
   /* ---------- QUIZ ---------- */
   var QUESTIONS = [
-    { q: "Skąd pochodzi nazwa „barok”?", a: ["Od portugalskiego słowa oznaczającego nieregularną perłę", "Od nazwiska włoskiego malarza", "Od łacińskiego słowa „ozdoba”"], r: 0 },
-    { q: "Co oznacza motyw vanitas?", a: ["Marność wszystkiego, co ziemskie", "Radość z życia", "Miłość do ojczyzny"], r: 0 },
+    { q: "Skąd pochodzi nazwa „barok”?", a: ["Od portugalskiego słowa oznaczającego dziwną perłę", "Od nazwiska włoskiego malarza i architekta", "Od łacińskiego słowa oznaczającego ozdobę i przepych"], r: 0 },
+    { q: "Co oznacza motyw vanitas?", a: ["Marność, czyli to, że wszystko mija", "Radość z życia i chwytanie dnia", "Miłość do ojczyzny i szlacheckich przodków"], r: 0 },
     { q: "Kto napisał sonet „O wojnie naszej, którą wiedziemy z szatanem, światem i ciałem”?", a: ["Jan Andrzej Morsztyn", "Mikołaj Sęp Szarzyński", "Wacław Potocki"], r: 1 },
-    { q: "Czym jest koncept w poezji baroku?", a: ["Zaskakujące porównanie lub gra słów", "Plan wiersza", "Rym na końcu wersu"], r: 0 },
+    { q: "Czym jest koncept w poezji baroku?", a: ["Zaskakujące porównanie lub gra słów", "Plan wiersza spisany przed jego napisaniem", "Rym, który powtarza się na końcu wersów"], r: 0 },
     { q: "Który poeta jest kojarzony z poezją dworską i wierszem „Do trupa”?", a: ["Daniel Naborowski", "Jan Andrzej Morsztyn", "Jan Chryzostom Pasek"], r: 1 },
     { q: "Kto krytykuje szlachtę w „Pospolitym ruszeniu”?", a: ["Wacław Potocki", "Mikołaj Sęp Szarzyński", "Molier"], r: 0 },
-    { q: "Jakim stylem pisane są „Pamiętniki” Paska?", a: ["Gawędy szlacheckiej", "Sonetu", "Tragedii antycznej"], r: 0 },
+    { q: "Jakim stylem pisane są „Pamiętniki” Paska?", a: ["Gawędy szlacheckiej", "Sonetu z czternastu wersów", "Tragedii w stylu antycznym"], r: 0 },
     { q: "Co to jest teza?", a: ["Twierdzenie, które udowadniasz w rozprawce", "Streszczenie lektury", "Ostatnie zdanie zakończenia"], r: 0 },
-    { q: "Co powinno być w zakończeniu rozprawki?", a: ["Nowy, najmocniejszy argument", "Potwierdzenie tezy i podsumowanie", "Streszczenie wszystkich lektur"], r: 1 },
-    { q: "Jaki jest dobry schemat akapitu z argumentem?", a: ["Streszczenie → cytat → koniec", "Argument → przykład → wyjaśnienie → mini-wniosek", "Przykład → nowa teza → pytanie"], r: 1 },
-    { q: "Co oznacza „memento mori”?", a: ["Pamiętaj o śmierci", "Chwytaj dzień", "Wszystko płynie"], r: 0 },
-    { q: "Kto namawia Makbeta do zabicia Duncana?", a: ["Banko", "Lady Makbet", "Makduf"], r: 1 }
+    { q: "Co powinno być w zakończeniu rozprawki?", a: ["Nowy argument, którego wcześniej nie było", "Potwierdzenie tezy i podsumowanie", "Streszczenie lektur"], r: 1 },
+    { q: "Jaki jest dobry schemat akapitu z argumentem?", a: ["Streszczenie lektury → długi cytat → pytanie → koniec", "Argument → przykład → wyjaśnienie → wniosek", "Przykład → nowa teza → pytanie → nowy temat"], r: 1 },
+    { q: "Co oznacza „memento mori”?", a: ["Pamiętaj o śmierci", "Chwytaj dzień, korzystaj z życia", "Wszystko płynie i się zmienia"], r: 0 },
+    { q: "Kto namawia Makbeta do zabicia Duncana?", a: ["Banko, dawny towarzysz", "Lady Makbet", "Czarownice"], r: 1 }
   ];
   var quiz = { order: [], i: 0, score: 0, answered: false };
 
@@ -1003,6 +1273,7 @@
   for (var i = 0; i < tabBtns.length; i++) {
     tabBtns[i].addEventListener("click", function () { showTab(this.getAttribute("data-tab")); });
   }
+  renderTheme();
   renderCountdown();
   setInterval(renderCountdown, 30000);
   renderWorks();
