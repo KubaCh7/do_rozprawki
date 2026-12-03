@@ -7,7 +7,7 @@
 <script>
   /* motyw zapamiętany wcześniej: ustawiamy od razu, żeby strona nie mrugała */
   try {
-    var savedTheme = localStorage.getItem("essayCoach.theme");
+    var savedTheme = localStorage.getItem("essayCoach.theme2");
     if (savedTheme === "dark" || savedTheme === "light") document.documentElement.setAttribute("data-theme", savedTheme);
   } catch (e) {}
 </script>
@@ -504,7 +504,7 @@
   "use strict";
 
   var STORAGE_KEY = "essayCoach.v1";
-  var THEME_KEY = "essayCoach.theme";
+  var THEME_KEY = "essayCoach.theme2";
   var EXAM = new Date(2026, 11, 4, 8, 50, 0); // 4.12.2026 8:50, czas lokalny
 
   /* ---------- DANE: LEKTURY ---------- */
