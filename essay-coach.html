@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rozprawka: barok</title>
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --card: #fffdf8;
+    --ink: #2a2118;
+    --muted: #6b5d4d;
+    --line: #e2d7c3;
+    --accent: #8a3b12;
+    --accent-soft: #f3e2d3;
+    --gold: #b8892b;
+    --ok: #2f6b3a;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  header {
+    padding: 16px 16px 8px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.5rem;
+    margin: 0;
+    color: var(--accent);
+  }
+  .countdown {
+    margin-top: 4px;
+    font-size: .9rem;
+    color: var(--muted);
+  }
+  .countdown b { color: var(--ink); }
+
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 8px 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1 0 auto;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: .9rem;
+    padding: 8px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    min-height: 40px;
+  }
+  .tab[aria-selected="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  main {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 16px 12px 48px;
+  }
+  section[hidden] { display: none; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.25rem;
+    margin: 0 0 8px;
+  }
+  h3 {
+    font-size: 1rem;
+    margin: 16px 0 6px;
+  }
+  p { margin: 0 0 10px; }
+  ul { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  .muted { color: var(--muted); font-size: .92rem; }
+
+  /* progress */
+  .progress {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  .progress span {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line);
+  }
+  .progress span.done { background: var(--gold); }
+  .progress span.now { background: var(--accent); }
+  .step-label {
+    font-size: .85rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+
+  label {
+    display: block;
+    font-weight: 600;
+    font-size: .95rem;
+    margin: 12px 0 4px;
+  }
+  textarea, select, input[type="text"] {
+    width: 100%;
+    font: inherit;
+    font-size: 16px; /* no zoom on iOS */
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  textarea { min-height: 96px; resize: vertical; }
+  textarea:focus, select:focus, input:focus, .tab:focus-visible, button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 1px;
+  }
+
+  .tip {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: .93rem;
+    margin: 10px 0;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 4px;
+  }
+  .chip {
+    border: 1px dashed var(--accent);
+    background: #fff;
+    color: var(--accent);
+    font: inherit;
+    font-size: .85rem;
+    padding: 6px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+  }
+  .btn {
+    flex: 1;
+    font: inherit;
+    font-weight: 600;
+    padding: 12px;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    cursor: pointer;
+  }
+  .btn.ghost {
+    background: transparent;
+    color: var(--accent);
+  }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn.small { flex: 0 0 auto; padding: 8px 12px; min-height: 36px; font-size: .9rem; }
+
+  .wordcount { font-size: .85rem; color: var(--muted); text-align: right; margin-top: 2px; }
+
+  .preview {
+    font-family: Georgia, "Times New Roman", serif;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 1rem;
+  }
+  .check { list-style: none; padding: 0; }
+  .check li { padding-left: 26px; position: relative; }
+  .check li::before {
+    content: "✗";
+    position: absolute;
+    left: 4px;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .check li.ok::before { content: "✓"; color: var(--ok); }
+
+  details.work {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    margin-bottom: 10px;
+  }
+  details.work summary {
+    cursor: pointer;
+    padding: 14px 16px;
+    font-weight: 600;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  details.work summary::-webkit-details-marker { display: none; }
+  details.work summary::after { content: "+"; flex: 0 0 auto; color: var(--accent); font-weight: 700; font-size: 1.2rem; }
+  details.work[open] summary::after { content: "–"; }
+  details.work .body { padding: 0 16px 14px; }
+  .author { display: block; font-weight: 400; font-size: .88rem; color: var(--muted); }
+  .tag {
+    display: inline-block;
+    font-size: .78rem;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: 999px;
+    padding: 2px 8px;
+    margin: 0 4px 4px 0;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  td { border-top: 1px solid var(--line); padding: 8px 4px; vertical-align: top; }
+  td:first-child { font-weight: 600; width: 38%; }
+
+  .quiz-q { font-weight: 600; margin-bottom: 10px; }
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .quiz-opt.right { border-color: var(--ok); background: #e7f2e8; }
+  .quiz-opt.wrong { border-color: var(--accent); background: #f8e3dc; }
+  .score { font-size: .9rem; color: var(--muted); }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: .9rem;
+    opacity: 0;
+    transition: opacity .2s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Rozprawka: barok</h1>
+  <div class="countdown" id="countdown"></div>
+</header>
+
+<nav>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-tab="pisz" aria-selected="true">Pisz</button>
+    <button class="tab" role="tab" data-tab="lektury" aria-selected="false">Lektury</button>
+    <button class="tab" role="tab" data-tab="zwroty" aria-selected="false">Zwroty</button>
+    <button class="tab" role="tab" data-tab="sciaga" aria-selected="false">Ściąga</button>
+    <button class="tab" role="tab" data-tab="quiz" aria-selected="false">Quiz</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- PISZ -->
+  <section id="tab-pisz">
+    <div class="progress" id="progress"></div>
+    <div class="card" id="step"></div>
+  </section>
+
+  <!-- LEKTURY -->
+  <section id="tab-lektury" hidden>
+    <div class="tip">Do argumentu potrzebujesz: <b>tytuł + autor</b>, <b>konkretna sytuacja/fragment</b> i <b>wyjaśnienie</b>, jak to dowodzi tezy. Samo „w utworze X też tak jest” to za mało.</div>
+    <div id="works"></div>
+  </section>
+
+  <!-- ZWROTY -->
+  <section id="tab-zwroty" hidden>
+    <p class="muted">Kliknij zwrot, żeby go skopiować.</p>
+    <div id="phrases"></div>
+  </section>
+
+  <!-- ŚCIĄGA -->
+  <section id="tab-sciaga" hidden>
+    <div class="card">
+      <h2>Budowa rozprawki</h2>
+      <ul>
+        <li><b>Wstęp:</b> wprowadzenie do tematu + <b>teza</b> (jedno jasne zdanie, które będziesz udowadniać).</li>
+        <li><b>Rozwinięcie:</b> 2–3 argumenty. Każdy w osobnym akapicie: <i>argument → przykład z lektury → wyjaśnienie → mini-wniosek</i>.</li>
+        <li>Opcjonalnie <b>kontekst</b>: historyczny, filozoficzny, biograficzny, inny tekst kultury.</li>
+        <li><b>Zakończenie:</b> potwierdzenie tezy innymi słowami + podsumowanie argumentów. Bez nowych argumentów.</li>
+      </ul>
+      <p class="muted">Na maturze wypowiedź argumentacyjna ma mieć co najmniej 300 słów. Sprawdź, ile wymaga Twój nauczyciel.</p>
+    </div>
+    <div class="card">
+      <h2>Teza czy hipoteza?</h2>
+      <p><b>Teza</b>: stawiasz twierdzenie na początku i je udowadniasz. Bezpieczniejsza i prostsza.</p>
+      <p><b>Hipoteza</b>: stawiasz przypuszczenie, sprawdzasz je w rozwinięciu, a w zakończeniu potwierdzasz albo odrzucasz.</p>
+    </div>
+    <div class="card">
+      <h2>Barok w pigułce</h2>
+      <table>
+        <tr><td>Nazwa</td><td>Od portugalskiego <i>barroco</i>: perła o nieregularnym kształcie.</td></tr>
+        <tr><td>Czas w Polsce</td><td>Mniej więcej od końca XVI w. do połowy XVIII w.</td></tr>
+        <tr><td>Tło</td><td>Kontrreformacja, wojny, niepokój, poczucie kruchości życia.</td></tr>
+        <tr><td>Nurty</td><td>Poezja metafizyczna (Sęp Szarzyński, Naborowski), poezja dworska i konceptyzm (Morsztyn), nurt sarmacki (Potocki, Pasek).</td></tr>
+        <tr><td>Motywy</td><td><i>vanitas</i> (marność), <i>memento mori</i>, przemijanie, człowiek rozdarty między Bogiem a światem, <i>theatrum mundi</i>, miłość jako cierpienie i gra słów.</td></tr>
+        <tr><td>Środki</td><td>Kontrast, antyteza, paradoks, oksymoron, koncept, pytania retoryczne, wyliczenia, inwersja.</td></tr>
+        <tr><td>Sarmatyzm</td><td>Ideologia szlachty: przekonanie o wyjątkowości, przywiązanie do „złotej wolności”, religijność, gościnność, ale też pycha, pijaństwo, warcholstwo.</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2>Najczęstsze błędy</h2>
+      <ul>
+        <li>Streszczanie lektury zamiast argumentowania.</li>
+        <li>Teza rozmyta („w sumie i tak, i nie”).</li>
+        <li>Argument bez wyjaśnienia, jak dowodzi tezy.</li>
+        <li>Zakończenie, które przeczy tezie albo dorzuca nowy wątek.</li>
+        <li>Brak akapitów. Każda część rozprawki = osobny akapit.</li>
+        <li>Pomylone tytuły i autorzy. Sprawdź dwa razy.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="tab-quiz" hidden>
+    <div class="card" id="quiz"></div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  var STORAGE_KEY = "essayCoach.v1";
+  var EXAM = new Date(2026, 11, 4, 8, 50, 0); // 4.12.2026 8:50, czas lokalny
+
+  /* ---------- DANE: LEKTURY ---------- */
+  var WORKS = [
+    {
+      id: "sep",
+      title: "Sonety",
+      author: "Mikołaj Sęp Szarzyński",
+      tags: ["przemijanie", "człowiek a Bóg", "walka wewnętrzna", "vanitas"],
+      facts: [
+        "Zbiór „Rytmy abo wiersze polskie” wydano po śmierci autora, w 1601 r.",
+        "Sonet IV „O wojnie naszej, którą wiedziemy z szatanem, światem i ciałem”: życie człowieka to nieustanna walka duchowa. Zaczyna się od słów „Pokój — szczęście, ale bojowanie / Byt nasz podniebny”.",
+        "Sonet I „O krótkości i niepewności na świecie żywota człowieczego”: życie jest krótkie i niepewne, człowiek szuka oparcia w Bogu.",
+        "Sonet V „O nietrwałej miłości rzeczy świata tego”: przywiązanie do rzeczy ziemskich jest złudne, trwałe dobro to tylko Bóg.",
+        "Człowiek jest rozdarty: słaby, ale pragnie zbawienia."
+      ],
+      use: "Tematy o przemijaniu, o człowieku zagubionym, o religijności, o barokowym niepokoju."
+    },
+    {
+      id: "morsztyn",
+      title: "Wiersze (m.in. „Do trupa”, „Niestatek”)",
+      author: "Jan Andrzej Morsztyn",
+      tags: ["miłość", "konceptyzm", "paradoks", "zabawa słowem"],
+      facts: [
+        "Poeta dworski, mistrz konceptu: zaskakującego porównania i gry słów.",
+        "„Do trupa”: zakochany porównuje się do zmarłego („Leżysz zabity i jam też zabity, / Ty — strzałą śmierci, ja — strzałą miłości”) i dochodzi do wniosku, że jego los jest gorszy.",
+        "„Niestatek”: długie wyliczenie rzeczy niemożliwych, które kończy się puentą o niestałości kobiety.",
+        "Miłość pokazana jako cierpienie, ale też jako popis intelektualny poety."
+      ],
+      use: "Tematy o miłości, o roli zaskoczenia w poezji, o literaturze jako grze."
+    },
+    {
+      id: "naborowski",
+      title: "„Krótkość żywota”, „Marność”",
+      author: "Daniel Naborowski",
+      tags: ["przemijanie", "vanitas", "czas"],
+      facts: [
+        "Poeta metafizyczny, mistrz krótkich, gęstych wierszy.",
+        "„Krótkość żywota”: czas mija nieuchronnie i niepostrzeżenie, życie jest ulotne.",
+        "„Marność”: wszystko na świecie jest marnością, wartość ma tylko cnota."
+      ],
+      use: "Tematy o przemijaniu, czasie, sensie życia, motywie vanitas."
+    },
+    {
+      id: "potocki",
+      title: "Wiersze (m.in. „Pospolite ruszenie”, „Zbytki polskie”)",
+      author: "Wacław Potocki",
+      tags: ["sarmatyzm", "krytyka szlachty", "patriotyzm"],
+      facts: [
+        "Autor m.in. „Transakcji wojny chocimskiej” i zbioru „Ogród fraszek”.",
+        "„Pospolite ruszenie”: drwi z nieudolnej, niezdyscyplinowanej szlachty na wojnie.",
+        "„Zbytki polskie”: krytykuje rozrzutność i życie ponad stan, gdy państwo słabnie.",
+        "Kocha ojczyznę, ale właśnie dlatego ostro krytykuje wady rodaków."
+      ],
+      use: "Tematy o sarmatyzmie, o patriotyzmie, o krytyce społeczeństwa."
+    },
+    {
+      id: "pasek",
+      title: "Pamiętniki",
+      author: "Jan Chryzostom Pasek",
+      tags: ["sarmatyzm", "wojna", "obraz szlachcica"],
+      facts: [
+        "Wspomnienia szlachcica-żołnierza z wojen XVII w. (m.in. ze Szwedami, Moskwą, wyprawa do Danii).",
+        "Styl gawędy szlacheckiej, pełno makaronizmów (wtrąceń łacińskich).",
+        "Autoportret typowego Sarmaty: odwaga, pobożność, przywiązanie do wolności, ale też chwalipięctwo, skłonność do bitki i pieniactwa."
+      ],
+      use: "Tematy o sarmatyzmie, obrazie szlachty, wojnie, literaturze wspomnieniowej."
+    },
+    {
+      id: "makbet",
+      title: "Makbet",
+      author: "William Szekspir",
+      tags: ["władza", "ambicja", "wina i kara", "sumienie"],
+      facts: [
+        "Sprawdź z nauczycielem, czy „Makbet” jest w zakresie tego sprawdzianu.",
+        "Czarownice przepowiadają Makbetowi, że zostanie królem. To budzi w nim ambicję.",
+        "Lady Makbet namawia męża do zabicia króla Duncana. Makbet zabija.",
+        "Jedna zbrodnia pociąga kolejne (m.in. zabójstwo Banka). Makbet staje się tyranem.",
+        "Wyrzuty sumienia: Makbet widzi ducha Banka, Lady Makbet lunatykuje i próbuje zmyć krew z rąk.",
+        "Makbet ginie z ręki Makdufa."
+      ],
+      use: "Tematy o władzy, ambicji, winie, sumieniu, o tym, czy zło da się zatrzymać."
+    },
+    {
+      id: "skapiec",
+      title: "Skąpiec",
+      author: "Molier",
+      tags: ["wada", "rodzina", "pieniądze", "komizm"],
+      facts: [
+        "Sprawdź z nauczycielem, czy „Skąpiec” jest w zakresie tego sprawdzianu.",
+        "Harpagon kocha pieniądze bardziej niż własne dzieci, Kleanta i Elizę.",
+        "Chce się ożenić z Marianą, w której zakochany jest jego syn.",
+        "Kradzież szkatułki ukrytej w ogrodzie doprowadza go do rozpaczy: traci pieniądze i traci rozum.",
+        "Na końcu wybiera szkatułkę, a nie rodzinę. Skąpstwo zamyka go na ludzi."
+      ],
+      use: "Tematy o wadach ludzkich, pieniądzach, relacjach rodzinnych, komizmie."
+    }
+  ];
+
+  /* ---------- DANE: ZWROTY ---------- */
+  var PHRASES = [
+    { group: "Wstęp", items: [
+      "Problem, który podejmuje temat, od wieków nurtuje ludzi.",
+      "Epoka baroku była czasem kontrastów i niepokoju.",
+      "Uważam, że…",
+      "Moim zdaniem…, co postaram się udowodnić, odwołując się do…"
+    ]},
+    { group: "Teza", items: [
+      "Stawiam tezę, że…",
+      "Twierdzę, że…",
+      "Spróbuję udowodnić, że…"
+    ]},
+    { group: "Wprowadzenie argumentu", items: [
+      "Pierwszym argumentem potwierdzającym moje zdanie jest…",
+      "Na poparcie tej tezy warto przywołać…",
+      "Kolejnym dowodem jest…",
+      "Najważniejszym argumentem wydaje się…",
+      "Przykładem może być…"
+    ]},
+    { group: "Wyjaśnienie", items: [
+      "To pokazuje, że…",
+      "Dowodzi to, że…",
+      "Wynika z tego, że…",
+      "Poeta w ten sposób podkreśla, że…",
+      "Ten fragment potwierdza moją tezę, ponieważ…"
+    ]},
+    { group: "Przejścia", items: [
+      "Ponadto…",
+      "Co więcej…",
+      "Podobnie…",
+      "Z kolei…",
+      "Z drugiej strony…",
+      "Nie można jednak pominąć…"
+    ]},
+    { group: "Zakończenie", items: [
+      "Podsumowując, …",
+      "Przytoczone argumenty potwierdzają, że…",
+      "Analiza utworów pozwala stwierdzić, że…",
+      "Wszystko to dowodzi słuszności postawionej tezy."
+    ]}
+  ];
+
+  /* ---------- DANE: KROKI ---------- */
+  var STEPS = [
+    {
+      key: "topic",
+      title: "Temat",
+      intro: "Przepisz temat dokładnie. Podkreśl słowa-klucze: o co pyta, jakiej epoki dotyczy, ile lektur wymaga.",
+      fields: [{ name: "topic", label: "Temat rozprawki", rows: 2, placeholder: "np. Czy człowiek baroku był człowiekiem rozdartym?" }],
+      tip: "Jeśli temat jest pytaniem, Twoja teza musi być odpowiedzią na to pytanie. Nie zmieniaj tematu na „bliski”.",
+      chips: [
+        "Czy człowiek baroku był człowiekiem rozdartym?",
+        "Przemijanie jako ważny motyw literatury baroku.",
+        "Miłość w poezji baroku: uczucie czy gra słów?",
+        "Sarmata: bohater czy warchoł?"
+      ]
+    },
+    {
+      key: "intro",
+      title: "Wstęp i teza",
+      intro: "1–2 zdania wprowadzenia, potem teza: jedno jasne zdanie, które będziesz udowadniać.",
+      fields: [
+        { name: "intro", label: "Wprowadzenie", rows: 3, placeholder: "Epoka baroku była czasem…" },
+        { name: "thesis", label: "Teza", rows: 2, placeholder: "Uważam, że…" }
+      ],
+      tip: "Dobra teza: konkretna, jednoznaczna, da się ją udowodnić 2–3 przykładami. Zła teza: „Na ten temat można powiedzieć wiele”.",
+      chipsField: "thesis",
+      chips: ["Uważam, że ", "Stawiam tezę, że ", "Twierdzę, że "]
+    },
+    {
+      key: "arg1",
+      title: "Argument 1",
+      argument: true,
+      intro: "Najmocniejszy argument. Schemat: argument → przykład z lektury → wyjaśnienie → mini-wniosek.",
+      fields: [{ name: "arg1", label: "Akapit z argumentem", rows: 7, placeholder: "Pierwszym argumentem potwierdzającym moje zdanie jest…" }],
+      tip: "Nie streszczaj. Wybierz jedną konkretną sytuację albo fragment i wyjaśnij, co z niej wynika dla tezy."
+    },
+    {
+      key: "arg2",
+      title: "Argument 2",
+      argument: true,
+      intro: "Drugi argument, najlepiej z innego utworu niż pierwszy.",
+      fields: [{ name: "arg2", label: "Akapit z argumentem", rows: 7, placeholder: "Kolejnym dowodem jest…" }],
+      tip: "Zacznij od zwrotu przejścia: „Ponadto…”, „Co więcej…”, „Kolejnym dowodem jest…”."
+    },
+    {
+      key: "arg3",
+      title: "Argument 3 / kontekst",
+      argument: true,
+      optional: true,
+      intro: "Opcjonalnie: trzeci argument albo kontekst (historyczny, filozoficzny, inny tekst kultury). Możesz pominąć.",
+      fields: [{ name: "arg3", label: "Akapit (opcjonalny)", rows: 6, placeholder: "Warto również odwołać się do…" }],
+      tip: "Kontekst historyczny baroku: kontrreformacja, wojny XVII w., kryzys Rzeczypospolitej."
+    },
+    {
+      key: "end",
+      title: "Zakończenie",
+      intro: "Potwierdź tezę innymi słowami i krótko zbierz argumenty. Bez nowych przykładów.",
+      fields: [{ name: "ending", label: "Zakończenie", rows: 4, placeholder: "Podsumowując, …" }],
+      tip: "Zakończenie musi zgadzać się z tezą. Jeśli teza mówi „tak”, zakończenie nie może mówić „to zależy”.",
+      chipsField: "ending",
+      chips: ["Podsumowując, ", "Przytoczone argumenty potwierdzają, że ", "Analiza utworów pozwala stwierdzić, że "]
+    },
+    {
+      key: "review",
+      title: "Sprawdź",
+      review: true
+    }
+  ];
+
+  /* ---------- STAN + localStorage ---------- */
+  var defaultState = { step: 0, tab: "pisz", data: {}, quizBest: 0 };
+  var state = load();
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return clone(defaultState);
+      var parsed = JSON.parse(raw);
+      var s = clone(defaultState);
+      if (parsed && typeof parsed === "object") {
+        if (typeof parsed.step === "number") s.step = Math.max(0, Math.min(STEPS.length - 1, parsed.step));
+        if (typeof parsed.tab === "string") s.tab = parsed.tab;
+        if (parsed.data && typeof parsed.data === "object") s.data = parsed.data;
+        if (typeof parsed.quizBest === "number") s.quizBest = parsed.quizBest;
+      }
+      return s;
+    } catch (e) {
+      return clone(defaultState);
+    }
+  }
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) { /* tryb prywatny / brak miejsca: trudno */ }
+  }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  /* ---------- POMOCNICZE ---------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function el(tag, attrs, html) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "class") n.className = attrs[k];
+      else if (k === "text") n.textContent = attrs[k];
+      else n.setAttribute(k, attrs[k]);
+    }
+    if (html != null) n.innerHTML = html;
+    return n;
+  }
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function words(s) {
+    s = (s || "").trim();
+    return s ? s.split(/\s+/).length : 0;
+  }
+  var toastTimer;
+  function toast(msg) {
+    var t = $("#toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 1600);
+  }
+  function copyText(text) {
+    function fallback() {
+      var ta = el("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); toast("Skopiowano"); }
+      catch (e) { toast("Nie udało się skopiować"); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { toast("Skopiowano"); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+  function insertAtCursor(ta, text) {
+    var start = ta.selectionStart != null ? ta.selectionStart : ta.value.length;
+    var end = ta.selectionEnd != null ? ta.selectionEnd : ta.value.length;
+    ta.value = ta.value.slice(0, start) + text + ta.value.slice(end);
+    var pos = start + text.length;
+    ta.focus();
+    try { ta.setSelectionRange(pos, pos); } catch (e) {}
+    ta.dispatchEvent(new Event("input"));
+  }
+
+  /* ---------- ODLICZANIE ---------- */
+  function renderCountdown() {
+    var diff = EXAM - new Date();
+    var c = $("#countdown");
+    if (diff <= 0) { c.innerHTML = "Sprawdzian: <b>4.12.2026, 8:50</b>. Powodzenia!"; return; }
+    var h = Math.floor(diff / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    var d = Math.floor(h / 24);
+    var left = d >= 1 ? d + " d " + (h % 24) + " h" : h + " h " + m + " min";
+    c.innerHTML = "Sprawdzian 4.12.2026, 8:50 · zostało <b>" + left + "</b>";
+  }
+
+  /* ---------- ZAKŁADKI ---------- */
+  function showTab(name) {
+    var tabs = document.querySelectorAll(".tab");
+    var found = false;
+    for (var i = 0; i < tabs.length; i++) {
+      var on = tabs[i].getAttribute("data-tab") === name;
+      if (on) found = true;
+      tabs[i].setAttribute("aria-selected", on ? "true" : "false");
+      $("#tab-" + tabs[i].getAttribute("data-tab")).hidden = !on;
+    }
+    if (!found) return showTab("pisz");
+    state.tab = name;
+    save();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- KROKI ---------- */
+  function renderProgress() {
+    var p = $("#progress");
+    p.innerHTML = "";
+    for (var i = 0; i < STEPS.length; i++) {
+      var s = el("span");
+      if (i < state.step) s.className = "done";
+      else if (i === state.step) s.className = "now";
+      p.appendChild(s);
+    }
+  }
+
+  function renderStep() {
+    renderProgress();
+    var step = STEPS[state.step];
+    var box = $("#step");
+    box.innerHTML = "";
+    box.appendChild(el("div", { class: "step-label", text: "Krok " + (state.step + 1) + " z " + STEPS.length }));
+    box.appendChild(el("h2", { text: step.title }));
+
+    if (step.review) { renderReview(box); renderNav(box); return; }
+
+    box.appendChild(el("p", { text: step.intro }));
+
+    if (step.argument) {
+      box.appendChild(el("label", { for: "work-pick", text: "Podpowiedź z lektury" }));
+      var sel = el("select", { id: "work-pick" });
+      sel.appendChild(el("option", { value: "", text: "Wybierz lekturę…" }));
+      WORKS.forEach(function (w) {
+        sel.appendChild(el("option", { value: w.id, text: w.author + ": " + w.title }));
+      });
+      var hint = el("div");
+      sel.addEventListener("change", function () {
+        var w = WORKS.filter(function (x) { return x.id === sel.value; })[0];
+        hint.innerHTML = "";
+        if (!w) return;
+        var tipBox = el("div", { class: "tip" });
+        tipBox.appendChild(el("div", null, "<b>Pasuje do:</b> " + esc(w.use)));
+        var ul = el("ul");
+        ul.style.marginTop = "6px";
+        w.facts.forEach(function (f) { ul.appendChild(el("li", { text: f })); });
+        tipBox.appendChild(ul);
+        hint.appendChild(tipBox);
+      });
+      box.appendChild(sel);
+      box.appendChild(hint);
+    }
+
+    var areas = {};
+    step.fields.forEach(function (f) {
+      var id = "f-" + f.name;
+      box.appendChild(el("label", { for: id, text: f.label }));
+      var ta = el("textarea", { id: id, rows: f.rows, placeholder: f.placeholder });
+      ta.value = state.data[f.name] || "";
+      var wc = el("div", { class: "wordcount" });
+      function upd() {
+        state.data[f.name] = ta.value;
+        wc.textContent = words(ta.value) + " słów";
+        save();
+      }
+      ta.addEventListener("input", upd);
+      wc.textContent = words(ta.value) + " słów";
+      box.appendChild(ta);
+      box.appendChild(wc);
+      areas[f.name] = ta;
+    });
+
+    if (step.chips) {
+      var target = areas[step.chipsField || step.fields[0].name];
+      box.appendChild(el("div", { class: "muted", text: step.chipsField ? "Kliknij, żeby wstawić:" : "Przykładowe tematy (kliknij, żeby wstawić):" }));
+      var chips = el("div", { class: "chips" });
+      step.chips.forEach(function (c) {
+        var b = el("button", { class: "chip", type: "button", text: c });
+        b.addEventListener("click", function () {
+          if (step.chipsField) insertAtCursor(target, c);
+          else { target.value = c; target.dispatchEvent(new Event("input")); }
+        });
+        chips.appendChild(b);
+      });
+      box.appendChild(chips);
+    }
+
+    if (step.tip) box.appendChild(el("div", { class: "tip", text: step.tip }));
+
+    if (state.step > 0 && state.data.thesis && step.key !== "intro") {
+      var th = el("p", { class: "muted" });
+      th.innerHTML = "<b>Twoja teza:</b> " + esc(state.data.thesis);
+      box.appendChild(th);
+    }
+
+    renderNav(box);
+  }
+
+  function renderNav(box) {
+    var row = el("div", { class: "btn-row" });
+    var back = el("button", { class: "btn ghost", type: "button", text: "← Wstecz" });
+    back.disabled = state.step === 0;
+    back.addEventListener("click", function () { go(state.step - 1); });
+    row.appendChild(back);
+    if (state.step < STEPS.length - 1) {
+      var next = el("button", { class: "btn", type: "button", text: "Dalej →" });
+      next.addEventListener("click", function () { go(state.step + 1); });
+      row.appendChild(next);
+    }
+    box.appendChild(row);
+  }
+
+  function go(i) {
+    state.step = Math.max(0, Math.min(STEPS.length - 1, i));
+    save();
+    renderStep();
+    window.scrollTo(0, 0);
+  }
+
+  function fullText() {
+    var d = state.data;
+    var parts = [];
+    var first = [d.intro, d.thesis].filter(Boolean).join(" ").trim();
+    if (first) parts.push(first);
+    ["arg1", "arg2", "arg3", "ending"].forEach(function (k) {
+      if (d[k] && d[k].trim()) parts.push(d[k].trim());
+    });
+    return parts.join("\n\n");
+  }
+
+  function mentionsWork(text) {
+    var t = (text || "").toLowerCase();
+    return WORKS.some(function (w) {
+      var surname = w.author.split(" ").pop().toLowerCase();
+      return t.indexOf(surname) !== -1 || t.indexOf(w.title.toLowerCase()) !== -1;
+    });
+  }
+
+  function renderReview(box) {
+    var d = state.data;
+    var text = fullText();
+    var n = words(text);
+
+    if (d.topic) {
+      var tp = el("p", { class: "muted" });
+      tp.innerHTML = "<b>Temat:</b> " + esc(d.topic);
+      box.appendChild(tp);
+    }
+
+    var checks = [
+      [!!(d.topic && d.topic.trim()), "Temat wpisany"],
+      [!!(d.thesis && d.thesis.trim()), "Jest teza"],
+      [words(d.arg1) >= 50, "Argument 1 ma co najmniej 50 słów"],
+      [words(d.arg2) >= 50, "Argument 2 ma co najmniej 50 słów"],
+      [mentionsWork(d.arg1) && mentionsWork(d.arg2), "Argumenty 1 i 2 odwołują się do lektur (autor albo tytuł)"],
+      [!!(d.ending && d.ending.trim()), "Jest zakończenie"],
+      [n >= 300, "Całość ma co najmniej 300 słów (teraz: " + n + ")"]
+    ];
+    var ul = el("ul", { class: "check" });
+    checks.forEach(function (c) {
+      ul.appendChild(el("li", { class: c[0] ? "ok" : "", text: c[1] }));
+    });
+    box.appendChild(ul);
+
+    box.appendChild(el("div", { class: "tip", text: "Przeczytaj na głos: czy zakończenie potwierdza tezę? Czy każdy argument kończy się zdaniem, które łączy go z tezą?" }));
+
+    box.appendChild(el("h3", { text: "Twoja rozprawka" }));
+    box.appendChild(el("div", { class: "preview", text: text || "Jeszcze nic nie napisałeś." }));
+
+    var row = el("div", { class: "btn-row" });
+    var copy = el("button", { class: "btn", type: "button", text: "Kopiuj tekst" });
+    copy.disabled = !text;
+    copy.addEventListener("click", function () { copyText(text); });
+    var reset = el("button", { class: "btn ghost", type: "button", text: "Zacznij od nowa" });
+    reset.addEventListener("click", function () {
+      if (!confirm("Usunąć całą rozprawkę i zacząć od nowa?")) return;
+      state.data = {};
+      go(0);
+    });
+    row.appendChild(copy);
+    row.appendChild(reset);
+    box.appendChild(row);
+  }
+
+  /* ---------- LEKTURY ---------- */
+  function renderWorks() {
+    var box = $("#works");
+    WORKS.forEach(function (w) {
+      var d = el("details", { class: "work" });
+      var s = el("summary");
+      s.innerHTML = "<span>" + esc(w.title) + '<span class="author">' + esc(w.author) + "</span></span>";
+      d.appendChild(s);
+      var body = el("div", { class: "body" });
+      var tags = el("div");
+      w.tags.forEach(function (t) { tags.appendChild(el("span", { class: "tag", text: t })); });
+      body.appendChild(tags);
+      var ul = el("ul");
+      w.facts.forEach(function (f) { ul.appendChild(el("li", { text: f })); });
+      body.appendChild(ul);
+      body.appendChild(el("p", { class: "muted", text: "Pasuje do: " + w.use }));
+      d.appendChild(body);
+      box.appendChild(d);
+    });
+  }
+
+  /* ---------- ZWROTY ---------- */
+  function renderPhrases() {
+    var box = $("#phrases");
+    PHRASES.forEach(function (g) {
+      var c = el("div", { class: "card" });
+      c.appendChild(el("h2", { text: g.group }));
+      var chips = el("div", { class: "chips" });
+      g.items.forEach(function (p) {
+        var b = el("button", { class: "chip", type: "button", text: p });
+        b.addEventListener("click", function () { copyText(p); });
+        chips.appendChild(b);
+      });
+      c.appendChild(chips);
+      box.appendChild(c);
+    });
+  }
+
+  /* ---------- QUIZ ---------- */
+  var QUESTIONS = [
+    { q: "Skąd pochodzi nazwa „barok”?", a: ["Od portugalskiego słowa oznaczającego nieregularną perłę", "Od nazwiska włoskiego malarza", "Od łacińskiego słowa „ozdoba”"], r: 0 },
+    { q: "Co oznacza motyw vanitas?", a: ["Marność wszystkiego, co ziemskie", "Radość z życia", "Miłość do ojczyzny"], r: 0 },
+    { q: "Kto napisał sonet „O wojnie naszej, którą wiedziemy z szatanem, światem i ciałem”?", a: ["Jan Andrzej Morsztyn", "Mikołaj Sęp Szarzyński", "Wacław Potocki"], r: 1 },
+    { q: "Czym jest koncept w poezji baroku?", a: ["Zaskakujące porównanie lub gra słów", "Plan wiersza", "Rym na końcu wersu"], r: 0 },
+    { q: "Który poeta jest kojarzony z poezją dworską i wierszem „Do trupa”?", a: ["Daniel Naborowski", "Jan Andrzej Morsztyn", "Jan Chryzostom Pasek"], r: 1 },
+    { q: "Kto krytykuje szlachtę w „Pospolitym ruszeniu”?", a: ["Wacław Potocki", "Mikołaj Sęp Szarzyński", "Molier"], r: 0 },
+    { q: "Jakim stylem pisane są „Pamiętniki” Paska?", a: ["Gawędy szlacheckiej", "Sonetu", "Tragedii antycznej"], r: 0 },
+    { q: "Co to jest teza?", a: ["Twierdzenie, które udowadniasz w rozprawce", "Streszczenie lektury", "Ostatnie zdanie zakończenia"], r: 0 },
+    { q: "Co powinno być w zakończeniu rozprawki?", a: ["Nowy, najmocniejszy argument", "Potwierdzenie tezy i podsumowanie", "Streszczenie wszystkich lektur"], r: 1 },
+    { q: "Jaki jest dobry schemat akapitu z argumentem?", a: ["Streszczenie → cytat → koniec", "Argument → przykład → wyjaśnienie → mini-wniosek", "Przykład → nowa teza → pytanie"], r: 1 },
+    { q: "Co oznacza „memento mori”?", a: ["Pamiętaj o śmierci", "Chwytaj dzień", "Wszystko płynie"], r: 0 },
+    { q: "Kto namawia Makbeta do zabicia Duncana?", a: ["Banko", "Lady Makbet", "Makduf"], r: 1 }
+  ];
+  var quiz = { order: [], i: 0, score: 0, answered: false };
+
+  function shuffle(a) {
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+  function startQuiz() {
+    quiz.order = shuffle(QUESTIONS.map(function (_, i) { return i; }));
+    quiz.i = 0; quiz.score = 0; quiz.answered = false;
+    renderQuiz();
+  }
+  function renderQuiz() {
+    var box = $("#quiz");
+    box.innerHTML = "";
+    if (quiz.i >= quiz.order.length) {
+      if (quiz.score > state.quizBest) { state.quizBest = quiz.score; save(); }
+      box.appendChild(el("h2", { text: "Wynik: " + quiz.score + " / " + QUESTIONS.length }));
+      box.appendChild(el("p", { class: "score", text: "Najlepszy wynik: " + state.quizBest + " / " + QUESTIONS.length }));
+      var again = el("button", { class: "btn", type: "button", text: "Jeszcze raz" });
+      again.addEventListener("click", startQuiz);
+      box.appendChild(again);
+      return;
+    }
+    var q = QUESTIONS[quiz.order[quiz.i]];
+    box.appendChild(el("div", { class: "score", text: "Pytanie " + (quiz.i + 1) + " z " + QUESTIONS.length + " · punkty: " + quiz.score }));
+    box.appendChild(el("div", { class: "quiz-q", text: q.q }));
+    var opts = shuffle(q.a.map(function (txt, idx) { return { txt: txt, idx: idx }; }));
+    var buttons = [];
+    var next = el("button", { class: "btn", type: "button", text: "Dalej →" });
+    next.disabled = true;
+    opts.forEach(function (o) {
+      var b = el("button", { class: "quiz-opt", type: "button", text: o.txt });
+      b.addEventListener("click", function () {
+        if (quiz.answered) return;
+        quiz.answered = true;
+        if (o.idx === q.r) quiz.score++;
+        buttons.forEach(function (x) {
+          if (x.idx === q.r) x.b.classList.add("right");
+          else if (x.b === b) x.b.classList.add("wrong");
+        });
+        next.disabled = false;
+      });
+      buttons.push({ b: b, idx: o.idx });
+      box.appendChild(b);
+    });
+    next.addEventListener("click", function () {
+      quiz.i++; quiz.answered = false;
+      renderQuiz();
+    });
+    var row = el("div", { class: "btn-row" });
+    row.appendChild(next);
+    box.appendChild(row);
+  }
+
+  /* ---------- START ---------- */
+  var tabBtns = document.querySelectorAll(".tab");
+  for (var i = 0; i < tabBtns.length; i++) {
+    tabBtns[i].addEventListener("click", function () { showTab(this.getAttribute("data-tab")); });
+  }
+  renderCountdown();
+  setInterval(renderCountdown, 30000);
+  renderWorks();
+  renderPhrases();
+  renderStep();
+  startQuiz();
+  showTab(state.tab);
+})();
+</script>
+</body>
+</html>
