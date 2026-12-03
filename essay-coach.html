@@ -29,25 +29,7 @@
     --on-accent: #ffffff;
     --radius: 12px;
   }
-  /* tryb ciemny: najpierw ustawienie telefonu/komputera, chyba że ktoś wybrał jasny ręcznie */
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --bg: #0a0a0b;
-      --card: #151517;
-      --ink: #ece7de;
-      --muted: #a79d8e;
-      --line: #2b2927;
-      --accent: #e8935f;
-      --accent-soft: #2a1f18;
-      --gold: #d9a441;
-      --ok: #6fcf84;
-      --field: #0f0f11;
-      --ok-soft: #14301b;
-      --bad-soft: #3a1c15;
-      --on-accent: #1a0f08;
-    }
-  }
+  /* domyślnie jasny; ciemny tylko po kliknięciu przycisku w nagłówku */
   :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #0a0a0b;
@@ -899,8 +881,7 @@
   /* ---------- TRYB CIEMNY ---------- */
   function isDark() {
     var t = document.documentElement.getAttribute("data-theme");
-    if (t) return t === "dark";
-    return !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    return t === "dark";
   }
   function renderTheme() {
     var b = $("#theme");
